@@ -315,12 +315,14 @@ func (ts *Tileset) previewHandler(w http.ResponseWriter, r *http.Request) {
 		TileJSON        template.JS
 		BasemapStyleURL string
 		BasemapTilesURL string
+		AllowOverZoom   bool
 	}{
 		tilesetURL,
 		ts.id,
 		template.JS(string(bytes)),
 		ts.svc.basemapStyleURL,
 		ts.svc.basemapTilesURL,
+		ts.svc.allowOverZoom,
 	}
 
 	executeTemplate(w, "map", p)

@@ -32,6 +32,7 @@
       const tileJSON = {{.TileJSON}};
       const basemapStyleURL = {{.BasemapStyleURL}};
       const basemapTilesURL = {{.BasemapTilesURL}};
+      const allowOverZoom = {{.AllowOverZoom}};
 
       let center = tileJSON.center;
       let zoom = tileJSON.minzoom || 0;
@@ -72,7 +73,7 @@
           tiles: tileJSON.tiles,
           minzoom: tileJSON.minzoom,
           maxzoom: tileJSON.maxzoom
-        }
+        };
 
         tileJSON.vector_layers.forEach(function(srcLyr, i) {
           layers.push({
@@ -141,7 +142,7 @@
         container: "map",
         style,
         minZoom: tileJSON.minzoom,
-        maxZoom: tileJSON.maxzoom,
+        maxZoom: allowOverZoom ? Math.max(tileJSON.maxzoom, 22) : tileJSON.maxzoom,
         center,
         zoom
       });

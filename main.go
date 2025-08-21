@@ -83,6 +83,7 @@ var (
 	basemapStyleURL     string
 	basemapTilesURL     string
 	missingImageTile404 bool
+	allowOverZoom       bool
 )
 
 func init() {
@@ -112,6 +113,8 @@ func init() {
 
 	flags.StringVar(&basemapStyleURL, "basemap-style-url", "", "Basemap style URL for preview endpoint (can include authorization token parameter if required by host)")
 	flags.StringVar(&basemapTilesURL, "basemap-tiles-url", "", "Basemap raster tiles URL pattern for preview endpoint (can include authorization token parameter if required by host): https://some.host/{z}/{x}/{y}.png")
+
+	flags.BoolVarP(&allowOverZoom, "allow-overzoom", "", false, "Allow over-zooming beyond the tileset's maxzoom for vector tiles (enabled by default for vector tiles)")
 
 	flags.BoolVarP(&missingImageTile404, "missing-image-tile-404", "", false, "Return HTTP 404 error code when image tile is misssing instead of default behavior to return blank PNG")
 
@@ -211,6 +214,14 @@ func init() {
 		}
 		verbose = p
 	}
+
+	if env := os.Getenv("ALLOW_OVERZOOM"); env != "" {
+		p, err := strconv.ParseBool(env)
+		if err != nil {
+			log.Fatalln("ALLOW_OVERZOOM must be a bool(true/false)")
+		}
+		allowOverZoom = p
+	}
 }
 
 func main() {
@@ -304,6 +315,7 @@ func serve() {
 		BasemapStyleURL:           basemapStyleURL,
 		BasemapTilesURL:           basemapTilesURL,
 		ReturnMissingImageTile404: missingImageTile404,
+		AllowOverZoom:             allowOverZoom,
 	})
 	if err != nil {
 		log.Fatalln("Could not construct ServiceSet")

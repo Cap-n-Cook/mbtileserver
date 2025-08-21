@@ -15,10 +15,10 @@ coordinate reference system. UTF8 Grids are no longer supported.
 
 In addition to tile-level access, it provides:
 
--   TileJSON 2.1.0 endpoint for each tileset, with full metadata
-    from the mbtiles file.
--   a preview map for exploring each tileset.
--   a minimal ArcGIS tile map service API
+- TileJSON 2.1.0 endpoint for each tileset, with full metadata
+  from the mbtiles file.
+- a preview map for exploring each tileset.
+- a minimal ArcGIS tile map service API
 
 We have been able to host a bunch of tilesets on an
 [AWS t2.nano](https://aws.amazon.com/about-aws/whats-new/2015/12/introducing-t2-nano-the-smallest-lowest-cost-amazon-ec2-instance/)
@@ -26,10 +26,10 @@ virtual machine without any issues.
 
 ## Goals
 
--   Provide a web tile API for map tiles stored in mbtiles format
--   Be fast
--   Run on small resource cloud hosted machines (limited memory & CPU)
--   Be easy to install and operate
+- Provide a web tile API for map tiles stored in mbtiles format
+- Be fast
+- Run on small resource cloud hosted machines (limited memory & CPU)
+- Be easy to install and operate
 
 ## Supported Go versions
 
@@ -61,6 +61,7 @@ Usage:
 Flags:
       --basemap-style-url string   Basemap style URL for preview endpoint (can include authorization token parameter if required by host)
       --basemap-tiles-url string   Basemap raster tiles URL pattern for preview endpoint (can include authorization token parameter if required by host): https://some.host/{z}/{x}/{y}.png
+      --allow-overzoom             Allow over-zooming beyond the tileset's maxzoom for vector tiles (enabled by default for vector tiles)
   -c, --cert string                X.509 TLS certificate filename.  If present, will be used to enable SSL on the server.
   -d, --dir string                 Directory containing mbtiles files.  Can be a comma-delimited list of directories. (default "./tilesets")
       --disable-preview            Disable map preview for each tileset (enabled by default)
@@ -107,18 +108,19 @@ If either `--cert` or `--tls` are provided, the default port is 443.
 
 You can also use environment variables instead of flags, which may be more helpful when deploying in a docker image. Use the associated flag to determine usage. The following variables are available:
 
--   `PORT` (`--port`)
--   `TILE_DIR` (`--dir`)
--   `GENERATE_IDS` (`--generate-ids`)
--   `ROOT_URL` (`--root-url`)
--   `DOMAIN` (`--domain`)
--   `TLS_CERT` (`--cert`)
--   `TLS_PRIVATE_KEY` (`--key`)
--   `HMAC_SECRET_KEY` (`--secret-key`)
--   `AUTO_TLS` (`--tls`)
--   `REDIRECT` (`--redirect`)
--   `DSN` (`--dsn`)
--   `VERBOSE` (`--verbose`)
+- `PORT` (`--port`)
+- `TILE_DIR` (`--dir`)
+- `GENERATE_IDS` (`--generate-ids`)
+- `ROOT_URL` (`--root-url`)
+- `DOMAIN` (`--domain`)
+- `TLS_CERT` (`--cert`)
+- `TLS_PRIVATE_KEY` (`--key`)
+- `HMAC_SECRET_KEY` (`--secret-key`)
+- `AUTO_TLS` (`--tls`)
+- `REDIRECT` (`--redirect`)
+- `DSN` (`--dsn`)
+- `VERBOSE` (`--verbose`)
+- `ALLOW_OVERZOOM` (`--allow-overzoom`)
 
 Example:
 
@@ -287,18 +289,18 @@ docker exec -it mbtileserver sh -c "kill -HUP 1"
 
 ## Specifications
 
--   expects mbtiles files to follow version 1.0 of the [mbtiles specification](https://github.com/mapbox/mbtiles-spec). Version 1.1 is preferred.
--   implements [TileJSON 2.1.0](https://github.com/mapbox/tilejson-spec)
+- expects mbtiles files to follow version 1.0 of the [mbtiles specification](https://github.com/mapbox/mbtiles-spec). Version 1.1 is preferred.
+- implements [TileJSON 2.1.0](https://github.com/mapbox/tilejson-spec)
 
 ## Creating Tiles
 
 You can create mbtiles files using a variety of tools. We have created
 tiles for use with mbtileserver using:
 
--   [TileMill](https://www.mapbox.com/tilemill/) (image tiles)
--   [tippecanoe](https://github.com/mapbox/tippecanoe) (vector tiles)
--   [pymbtiles](https://github.com/consbio/pymbtiles) (tiles created using Python)
--   [tpkutils](https://github.com/consbio/tpkutils) (image tiles from ArcGIS tile packages)
+- [TileMill](https://www.mapbox.com/tilemill/) (image tiles)
+- [tippecanoe](https://github.com/mapbox/tippecanoe) (vector tiles)
+- [pymbtiles](https://github.com/consbio/pymbtiles) (tiles created using Python)
+- [tpkutils](https://github.com/consbio/tpkutils) (image tiles from ArcGIS tile packages)
 
 The root name of each mbtiles file becomes the "tileset_id" as used below.
 
@@ -311,7 +313,6 @@ These are provided at:
 
 where `<format>` is one of `png`, `jpg`, `webp`, `pbf` depending on the type of data in the tileset.
 
-
 ### Missing tiles
 
 Missing vector tiles are always returned as HTTP 204.
@@ -319,9 +320,8 @@ Missing vector tiles are always returned as HTTP 204.
 Missing image tiles are returned as blank PNGs with the same dimensions as the tileset to give seamless display of
 these tiles in interactive maps.
 
-When serving image tiles that encode data (e.g., terrain) instead of purely for display, this can cause issues.  In
-this case, you can use the `--missing-image-tile-404` option.  This behavior will be applied to all image tilesets.
-
+When serving image tiles that encode data (e.g., terrain) instead of purely for display, this can cause issues. In
+this case, you can use the `--missing-image-tile-404` option. This behavior will be applied to all image tilesets.
 
 ## TileJSON API
 
@@ -376,7 +376,7 @@ returns something like this:
 
 It uses `MapLibre GL` to render vector and image tiles.
 
-No built-in basemap is included by default in the map preview.  You can use
+No built-in basemap is included by default in the map preview. You can use
 one of the following options to include a basemap.
 
 ### Basemap style URL
@@ -390,7 +390,6 @@ use the `--basemap-style-url` option to provide a URL to that style:
 
 The URL can include query parameters as required by the host, such as
 `?access_token=<something>`.
-
 
 ### Basemap tiles URL
 
@@ -410,7 +409,6 @@ The URL can include query parameters as required by the host, such as
 
 IMPORTANT: this does not support vector tiles.
 
-
 ## ArcGIS API
 
 This project currently provides a minimal ArcGIS tiled map service API for tiles stored in an mbtiles file.
@@ -423,9 +421,9 @@ This API is not intended for use with more full-featured ArcGIS applications suc
 
 Available endpoints:
 
--   Service info: `http://localhost:8000/arcgis/rest/services/<tileset_id>/MapServer`
--   Layer info: `http://localhost:8000/arcgis/rest/services/<tileset_id>/MapServer/layers`
--   Tiles: `http://localhost:8000/arcgis/rest/services/<tileset_id>/MapServer/tile/0/0/0`
+- Service info: `http://localhost:8000/arcgis/rest/services/<tileset_id>/MapServer`
+- Layer info: `http://localhost:8000/arcgis/rest/services/<tileset_id>/MapServer/layers`
+- Tiles: `http://localhost:8000/arcgis/rest/services/<tileset_id>/MapServer/tile/0/0/0`
 
 ## Request authorization
 

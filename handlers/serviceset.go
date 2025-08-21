@@ -20,6 +20,7 @@ type ServiceSetConfig struct {
 	BasemapStyleURL           string
 	BasemapTilesURL           string
 	ReturnMissingImageTile404 bool
+	AllowOverZoom             bool
 	RootURL                   *url.URL
 	ErrorWriter               io.Writer
 }
@@ -36,6 +37,7 @@ type ServiceSet struct {
 	basemapStyleURL           string
 	basemapTilesURL           string
 	returnMissingImageTile404 bool
+	allowOverZoom             bool
 
 	rootURL     *url.URL
 	errorWriter io.Writer
@@ -58,6 +60,7 @@ func New(cfg *ServiceSetConfig) (*ServiceSet, error) {
 		basemapStyleURL:           cfg.BasemapStyleURL,
 		basemapTilesURL:           cfg.BasemapTilesURL,
 		returnMissingImageTile404: cfg.ReturnMissingImageTile404,
+		allowOverZoom:             cfg.AllowOverZoom,
 		rootURL:                   cfg.RootURL,
 		errorWriter:               cfg.ErrorWriter,
 	}
